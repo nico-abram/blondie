@@ -87,10 +87,9 @@ fn main() -> Result<(), blondie::Error> {
                 std::fs::write(collapsed_file, &collapsed_output).unwrap();
             }
 
-            let flamegraph_file = std::fs::File::create(&filename).expect(&format!(
-                "Error creating flamegraph file {}",
-                filename.into_os_string().into_string().unwrap()
-            ));
+            let flamegraph_file = std::fs::File::create(&filename).unwrap_or_else(|_| {
+                panic!("Error creating flamegraph file {}", filename.display())
+            });
             let flamegraph_writer = std::io::BufWriter::new(flamegraph_file);
             let mut inferno_opts = inferno::flamegraph::Options::default();
             inferno::flamegraph::from_reader(
@@ -103,10 +102,8 @@ fn main() -> Result<(), blondie::Error> {
         Subcommands::FoldedText { .. } => {
             let filename = args.out.unwrap_or("./folded_stacks.txt".into());
 
-            let f = std::fs::File::create(&filename).expect(&format!(
-                "Unable to create file {}",
-                filename.into_os_string().into_string().unwrap()
-            ));
+            let f = std::fs::File::create(&filename)
+                .unwrap_or_else(|_| panic!("Unable to create file {}", filename.display()));
             let mut f = std::io::BufWriter::new(f);
 
             trace_ctx.write_dtrace(&mut f)?;
