@@ -491,7 +491,9 @@ unsafe fn trace_from_process_id(
     std::thread::spawn(move || {
         // This blocks
         SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL).unwrap();
-        ProcessTrace(&[trace_processing_handle], None, None).ok().unwrap();
+        ProcessTrace(&[trace_processing_handle], None, None)
+            .ok()
+            .unwrap();
 
         let ret = CloseTrace(trace_processing_handle);
         if ret != ERROR_SUCCESS {
